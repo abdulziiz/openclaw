@@ -2,7 +2,7 @@ import {
   normalizeGooglePreviewModelId,
   normalizeTogetherModelId,
 } from "../plugin-sdk/provider-model-id-normalize.js";
-import { getCurrentPluginMetadataSnapshotState } from "../plugins/current-plugin-metadata-state.js";
+import { getCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-snapshot.js";
 import {
   DEFAULT_MANIFEST_MODEL_ID_NORMALIZATION_PLUGINS,
   type ManifestModelIdNormalizationPlugin,
@@ -22,16 +22,13 @@ export type ProviderModelIdNormalizationOptions = {
   manifestPlugins?: readonly Pick<PluginManifestRecord, "modelIdNormalization">[];
 };
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
-}
-
 function resolveDefaultManifestModelIdNormalizationPlugins(): readonly ManifestModelIdNormalizationPlugin[] {
-  const snapshot = getCurrentPluginMetadataSnapshotState().snapshot;
-  if (!isRecord(snapshot) || !Array.isArray(snapshot.plugins)) {
-    return DEFAULT_MANIFEST_MODEL_ID_NORMALIZATION_PLUGINS;
-  }
-  return snapshot.plugins as readonly ManifestModelIdNormalizationPlugin[];
+  return (
+    getCurrentPluginMetadataSnapshot({
+      allowWorkspaceScopedSnapshot: true,
+      requireDefaultDiscoveryContext: true,
+    })?.plugins ?? DEFAULT_MANIFEST_MODEL_ID_NORMALIZATION_PLUGINS
+  );
 }
 
 export function modelKey(provider: string, model: string): string {
