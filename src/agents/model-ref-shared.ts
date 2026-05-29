@@ -2,8 +2,6 @@ import {
   normalizeGooglePreviewModelId,
   normalizeTogetherModelId,
 } from "../plugin-sdk/provider-model-id-normalize.js";
-import { normalizeProviderModelIdWithManifest } from "../plugins/manifest-model-id-normalization.js";
-import type { PluginManifestRecord } from "../plugins/manifest-registry.js";
 import { normalizeLowercaseStringOrEmpty } from "../shared/string-coerce.js";
 import { normalizeProviderId } from "./provider-id.js";
 
@@ -14,7 +12,25 @@ type StaticModelRef = {
 
 export type ProviderModelIdNormalizationOptions = {
   allowManifestNormalization?: boolean;
-  manifestPlugins?: readonly Pick<PluginManifestRecord, "modelIdNormalization">[];
+  manifestPlugins?: readonly ModelIdNormalizationPluginRecord[];
+};
+
+type ModelIdPrefixRule = {
+  modelPrefix: string;
+  prefix: string;
+};
+
+type ModelIdNormalizationProvider = {
+  aliases?: Record<string, string>;
+  stripPrefixes?: string[];
+  prefixWhenBare?: string;
+  prefixWhenBareAfterAliasStartsWith?: ModelIdPrefixRule[];
+};
+
+type ModelIdNormalizationPluginRecord = {
+  modelIdNormalization?: {
+    providers?: Record<string, ModelIdNormalizationProvider>;
+  };
 };
 
 export function modelKey(provider: string, model: string): string {
@@ -54,13 +70,72 @@ export function normalizeStaticProviderModelId(
   return normalizeBuiltInProviderModelId(normalizedProvider, manifestModelId);
 }
 
+function normalizeProviderModelIdWithManifest(params: {
+  provider: string;
+  plugins?: readonly ModelIdNormalizationPluginRecord[];
+  context: {
+    provider: string;
+    modelId: string;
+  };
+}): string | undefined {
+  const providerId = normalizeLowercaseStringOrEmpty(params.provider);
+  const policy = params.plugins
+    ?.flatMap((plugin) => Object.entries(plugin.modelIdNormalization?.providers ?? {}))
+    .find(([provider]) => normalizeLowercaseStringOrEmpty(provider) === providerId)?.[1];
+  if (!policy) {
+    return undefined;
+  }
+
+  let modelId = params.context.modelId.trim();
+  if (!modelId) {
+    return modelId;
+  }
+
+  for (const prefix of policy.stripPrefixes ?? []) {
+    const normalizedPrefix = normalizeLowercaseStringOrEmpty(prefix);
+    if (normalizedPrefix && normalizeLowercaseStringOrEmpty(modelId).startsWith(normalizedPrefix)) {
+      modelId = modelId.slice(prefix.length);
+      break;
+    }
+  }
+
+  modelId = policy.aliases?.[normalizeLowercaseStringOrEmpty(modelId)] ?? modelId;
+  if (modelId.includes("/")) {
+    return modelId;
+  }
+
+  for (const rule of policy.prefixWhenBareAfterAliasStartsWith ?? []) {
+    if (normalizeLowercaseStringOrEmpty(modelId).startsWith(rule.modelPrefix.toLowerCase())) {
+      return formatPrefixedModelId(rule.prefix, modelId);
+    }
+  }
+  return policy.prefixWhenBare ? formatPrefixedModelId(policy.prefixWhenBare, modelId) : modelId;
+}
+
+function formatPrefixedModelId(prefix: string, modelId: string): string {
+  return `${prefix.replace(/\/+$/u, "")}/${modelId.replace(/^\/+/u, "")}`;
+}
+
 function normalizeBuiltInProviderModelId(provider: string, model: string): string {
+  if (provider === "anthropic") {
+    return normalizeAnthropicAlias(model);
+  }
   if (provider === "google" || provider === "google-gemini-cli" || provider === "google-vertex") {
     return normalizeGooglePreviewModelId(model);
+  }
+  if (provider === "huggingface") {
+    const prefix = "huggingface/";
+    return normalizeLowercaseStringOrEmpty(model).startsWith(prefix)
+      ? model.slice(prefix.length)
+      : model;
   }
   if (provider === "openrouter") {
     const trimmed = model.trim();
     return trimmed && !trimmed.includes("/") ? `openrouter/${trimmed}` : model;
+  }
+  if (provider === "nvidia") {
+    const trimmed = model.trim();
+    return trimmed && !trimmed.includes("/") ? `nvidia/${trimmed}` : model;
   }
   if (provider === "xai") {
     const xaiAliases: Record<string, string> = {
@@ -76,7 +151,21 @@ function normalizeBuiltInProviderModelId(provider: string, model: string): strin
   if (provider === "together") {
     return normalizeTogetherModelId(model);
   }
+  if (provider === "vercel-ai-gateway") {
+    const anthropicModel = normalizeAnthropicAlias(model);
+    return anthropicModel.startsWith("claude-") ? `anthropic/${anthropicModel}` : anthropicModel;
+  }
   return model;
+}
+
+function normalizeAnthropicAlias(model: string): string {
+  const aliases: Record<string, string> = {
+    "opus-4.6": "claude-opus-4-6",
+    "opus-4.5": "claude-opus-4-5",
+    "sonnet-4.6": "claude-sonnet-4-6",
+    "sonnet-4.5": "claude-sonnet-4-5",
+  };
+  return aliases[normalizeLowercaseStringOrEmpty(model)] ?? model;
 }
 
 export function normalizeConfiguredProviderCatalogModelId(
