@@ -2,8 +2,10 @@ import {
   normalizeGooglePreviewModelId,
   normalizeTogetherModelId,
 } from "../plugin-sdk/provider-model-id-normalize.js";
+import { getCurrentPluginMetadataSnapshotState } from "../plugins/current-plugin-metadata-state.js";
 import {
   DEFAULT_MANIFEST_MODEL_ID_NORMALIZATION_PLUGINS,
+  type ManifestModelIdNormalizationPlugin,
   normalizeProviderModelIdWithManifestPlugins,
 } from "../plugins/manifest-model-id-normalization-policy.js";
 import type { PluginManifestRecord } from "../plugins/manifest-registry.js";
@@ -19,6 +21,18 @@ export type ProviderModelIdNormalizationOptions = {
   allowManifestNormalization?: boolean;
   manifestPlugins?: readonly Pick<PluginManifestRecord, "modelIdNormalization">[];
 };
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function resolveDefaultManifestModelIdNormalizationPlugins(): readonly ManifestModelIdNormalizationPlugin[] {
+  const snapshot = getCurrentPluginMetadataSnapshotState().snapshot;
+  if (!isRecord(snapshot) || !Array.isArray(snapshot.plugins)) {
+    return DEFAULT_MANIFEST_MODEL_ID_NORMALIZATION_PLUGINS;
+  }
+  return snapshot.plugins as readonly ManifestModelIdNormalizationPlugin[];
+}
 
 export function modelKey(provider: string, model: string): string {
   const providerId = provider.trim();
@@ -48,7 +62,7 @@ export function normalizeStaticProviderModelId(
   const manifestModelId =
     normalizeProviderModelIdWithManifestPlugins({
       provider: normalizedProvider,
-      plugins: options.manifestPlugins ?? DEFAULT_MANIFEST_MODEL_ID_NORMALIZATION_PLUGINS,
+      plugins: options.manifestPlugins ?? resolveDefaultManifestModelIdNormalizationPlugins(),
       modelId: model,
     }) ?? model;
   return normalizeBuiltInProviderModelId(normalizedProvider, manifestModelId);
