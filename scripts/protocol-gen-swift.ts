@@ -41,6 +41,7 @@ const STRICT_LITERAL_STRUCTS = new Set([
 ]);
 
 const DEFAULTED_OPTIONAL_INIT_PARAMS: Record<string, Set<string>> = {
+  ChatSendParams: new Set(["agentId"]),
   SessionsAbortParams: new Set(["agentId"]),
   SessionsUsageParams: new Set(["agentId", "agentScope"]),
   ArtifactsListParams: new Set(["agentId"]),

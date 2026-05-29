@@ -2,6 +2,7 @@ import {
   normalizeGooglePreviewModelId,
   normalizeTogetherModelId,
 } from "../plugin-sdk/provider-model-id-normalize.js";
+import { getCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-snapshot.js";
 import { normalizeLowercaseStringOrEmpty } from "../shared/string-coerce.js";
 import { normalizeProviderId } from "./provider-id.js";
 
@@ -79,7 +80,13 @@ function normalizeProviderModelIdWithManifest(params: {
   };
 }): string | undefined {
   const providerId = normalizeLowercaseStringOrEmpty(params.provider);
-  const policy = params.plugins
+  const plugins =
+    params.plugins ??
+    getCurrentPluginMetadataSnapshot({
+      allowWorkspaceScopedSnapshot: true,
+      requireDefaultDiscoveryContext: true,
+    })?.plugins;
+  const policy = plugins
     ?.flatMap((plugin) => Object.entries(plugin.modelIdNormalization?.providers ?? {}))
     .find(([provider]) => normalizeLowercaseStringOrEmpty(provider) === providerId)?.[1];
   if (!policy) {

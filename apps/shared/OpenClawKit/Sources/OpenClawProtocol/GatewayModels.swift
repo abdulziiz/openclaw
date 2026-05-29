@@ -6572,7 +6572,7 @@ public struct ChatSendParams: Codable, Sendable {
 
     public init(
         sessionkey: String,
-        agentid: String?,
+        agentid: String? = nil,
         sessionid: String?,
         message: String,
         thinking: String?,
