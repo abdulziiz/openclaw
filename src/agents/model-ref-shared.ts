@@ -3,6 +3,7 @@ import {
   normalizeTogetherModelId,
 } from "../plugin-sdk/provider-model-id-normalize.js";
 import { getCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-snapshot.js";
+import { resolvePluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
 import { normalizeLowercaseStringOrEmpty } from "../shared/string-coerce.js";
 import { normalizeProviderId } from "./provider-id.js";
 
@@ -85,7 +86,11 @@ function normalizeProviderModelIdWithManifest(params: {
     getCurrentPluginMetadataSnapshot({
       allowWorkspaceScopedSnapshot: true,
       requireDefaultDiscoveryContext: true,
-    })?.plugins;
+    })?.plugins ??
+    resolvePluginMetadataSnapshot({
+      config: {},
+      allowWorkspaceScopedCurrent: true,
+    }).plugins;
   const policy = plugins
     ?.flatMap((plugin) => Object.entries(plugin.modelIdNormalization?.providers ?? {}))
     .find(([provider]) => normalizeLowercaseStringOrEmpty(provider) === providerId)?.[1];

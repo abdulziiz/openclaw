@@ -41,7 +41,6 @@ const STRICT_LITERAL_STRUCTS = new Set([
 ]);
 
 const DEFAULTED_OPTIONAL_INIT_PARAMS: Record<string, Set<string>> = {
-  ChatSendParams: new Set(["agentId"]),
   SessionsAbortParams: new Set(["agentId"]),
   SessionsUsageParams: new Set(["agentId", "agentScope"]),
   ArtifactsListParams: new Set(["agentId"]),
@@ -192,7 +191,9 @@ function swiftInitializerParam(params: {
   if (params.required) {
     return `${params.name}: ${type}`;
   }
-  const defaultNil = DEFAULTED_OPTIONAL_INIT_PARAMS[params.structName]?.has(params.key) ?? false;
+  const defaultNil =
+    params.key === "agentId" ||
+    (DEFAULTED_OPTIONAL_INIT_PARAMS[params.structName]?.has(params.key) ?? false);
   return `${params.name}: ${type}?${defaultNil ? " = nil" : ""}`;
 }
 
