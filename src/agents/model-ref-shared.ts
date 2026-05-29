@@ -2,7 +2,10 @@ import {
   normalizeGooglePreviewModelId,
   normalizeTogetherModelId,
 } from "../plugin-sdk/provider-model-id-normalize.js";
-import { normalizeProviderModelIdWithManifest } from "../plugins/manifest-model-id-normalization.js";
+import {
+  DEFAULT_MANIFEST_MODEL_ID_NORMALIZATION_PLUGINS,
+  normalizeProviderModelIdWithManifestPlugins,
+} from "../plugins/manifest-model-id-normalization-policy.js";
 import type { PluginManifestRecord } from "../plugins/manifest-registry.js";
 import { normalizeLowercaseStringOrEmpty } from "../shared/string-coerce.js";
 import { normalizeProviderId } from "./provider-id.js";
@@ -43,13 +46,10 @@ export function normalizeStaticProviderModelId(
     return normalizeBuiltInProviderModelId(normalizedProvider, model);
   }
   const manifestModelId =
-    normalizeProviderModelIdWithManifest({
+    normalizeProviderModelIdWithManifestPlugins({
       provider: normalizedProvider,
-      plugins: options.manifestPlugins,
-      context: {
-        provider: normalizedProvider,
-        modelId: model,
-      },
+      plugins: options.manifestPlugins ?? DEFAULT_MANIFEST_MODEL_ID_NORMALIZATION_PLUGINS,
+      modelId: model,
     }) ?? model;
   return normalizeBuiltInProviderModelId(normalizedProvider, manifestModelId);
 }

@@ -482,7 +482,10 @@ export class CodexSupervisor {
       }
     }
     if (endpointIds.size === 1) {
-      return Array.from(endpointIds)[0]!;
+      const endpointId = endpointIds.values().next().value;
+      if (endpointId) {
+        return endpointId;
+      }
     }
     if (endpointIds.size > 1) {
       throw new Error(`Codex thread id is ambiguous across endpoints: ${params.threadId}`);
