@@ -808,7 +808,17 @@ describe("connectCodexAppServerEndpoint", () => {
     const sawProbeRequest = new Promise<void>((resolve) => {
       server.once("connection", (socket) => {
         socket.on("message", (data) => {
-          const request = JSON.parse(data.toString()) as Record<string, unknown>;
+          const chunks = Array.isArray(data) ? data : [data];
+          const requestText = chunks
+            .map((chunk) =>
+              typeof chunk === "string"
+                ? chunk
+                : Buffer.isBuffer(chunk)
+                  ? chunk.toString("utf8")
+                  : Buffer.from(new Uint8Array(chunk)).toString("utf8"),
+            )
+            .join("");
+          const request = JSON.parse(requestText) as Record<string, unknown>;
           if (request.method === "initialize") {
             socket.send(JSON.stringify({ id: request.id, result: {} }));
           }
