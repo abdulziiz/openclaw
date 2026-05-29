@@ -1,6 +1,10 @@
 import type { PluginRegistry } from "./registry-types.js";
+import {
+  getActivePluginRegistryWorkspaceDirFromState,
+  PLUGIN_REGISTRY_STATE,
+} from "./runtime-state-key.js";
 
-export const PLUGIN_REGISTRY_STATE = Symbol.for("openclaw.pluginRegistryState");
+export { getActivePluginRegistryWorkspaceDirFromState, PLUGIN_REGISTRY_STATE };
 
 export type RuntimeTrackedPluginRegistry = PluginRegistry;
 
@@ -33,9 +37,4 @@ export function getPluginRegistryState(): RegistryState | undefined {
 export function getActivePluginChannelRegistryFromState(): RuntimeTrackedPluginRegistry | null {
   const state = getPluginRegistryState();
   return state?.channel.registry ?? state?.activeRegistry ?? null;
-}
-
-export function getActivePluginRegistryWorkspaceDirFromState(): string | undefined {
-  const state = getPluginRegistryState();
-  return state?.workspaceDir ?? undefined;
 }
