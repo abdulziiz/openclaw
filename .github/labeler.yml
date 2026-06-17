@@ -300,6 +300,10 @@
   - changed-files:
       - any-glob-to-any-file:
           - "extensions/memory-wiki/**"
+"extensions: saudi-legal-rag":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "extensions/saudi-legal-rag/**"
 "extensions: oc-path":
   - changed-files:
       - any-glob-to-any-file:

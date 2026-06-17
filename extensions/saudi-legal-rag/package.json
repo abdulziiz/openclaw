@@ -1,0 +1,28 @@
+{
+  "name": "@openclaw/saudi-legal-rag",
+  "version": "2026.6.17",
+  "private": true,
+  "description": "OpenClaw Saudi Legal RAG — Arabic legal assistant with citations from laws.moj.gov.sa",
+  "type": "module",
+  "dependencies": {
+    "clawpdf": "0.2.0",
+    "typebox": "1.1.38"
+  },
+  "devDependencies": {
+    "@openclaw/plugin-sdk": "workspace:*",
+    "openclaw": "workspace:*"
+  },
+  "peerDependencies": {
+    "openclaw": ">=2026.5.28"
+  },
+  "peerDependenciesMeta": {
+    "openclaw": {
+      "optional": true
+    }
+  },
+  "openclaw": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}
