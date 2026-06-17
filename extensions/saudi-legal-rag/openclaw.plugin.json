@@ -1,0 +1,47 @@
+{
+  "id": "saudi-legal-rag",
+  "name": "Saudi Legal RAG",
+  "description": "مساعد قانوني سعودي يستوعب الأنظمة واللوائح من البوابة القانونية ويجيب بإسناد واضح إلى المصدر.",
+  "activation": {
+    "onStartup": false
+  },
+  "contracts": {
+    "tools": ["legal_ingest", "legal_search"]
+  },
+  "uiHints": {
+    "dataDir": {
+      "label": "Data Directory",
+      "help": "مسار تخزين التشريعات والمقاطع المُدرجة. الافتراضي: ~/.openclaw/data/saudi-legal-rag/"
+    },
+    "maxChunkTokens": {
+      "label": "Max Chunk Tokens",
+      "help": "الحد الأقصى لحجم كل مقطع (بالتوكينز). الافتراضي: 500."
+    },
+    "maxSearchResults": {
+      "label": "Max Search Results",
+      "help": "الحد الافتراضي لعدد نتائج البحث. الافتراضي: 5."
+    }
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "dataDir": {
+        "type": "string",
+        "description": "مسار دليل تخزين البيانات"
+      },
+      "maxChunkTokens": {
+        "type": "integer",
+        "minimum": 100,
+        "maximum": 4000,
+        "description": "الحد الأقصى لتوكينز كل مقطع"
+      },
+      "maxSearchResults": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "description": "الحد الافتراضي لنتائج البحث"
+      }
+    }
+  }
+}
